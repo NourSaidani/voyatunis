@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoyaTunis - Espace chauffeur</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:'Segoe UI',Arial,sans-serif;margin:0;color:#0c2340;background:#f6f1e7 radial-gradient(#0b5ed714 1.5px,transparent 1.5px) 0 0/22px 22px}
+  .hero{position:relative;overflow:hidden;padding:36px 16px 120px;text-align:center;color:#fff;background:linear-gradient(180deg,#062a66,#0b5ed7 60%,#5fb0f2)}
+  .hero::before{content:"";position:absolute;width:54px;height:54px;border-radius:50%;background:#ffc233;right:24px;top:24px;box-shadow:0 0 0 11px #ffc23333,0 0 0 24px #ffc2331a}
+  .hero h1{font-family:Georgia,serif;font-size:clamp(28px,5vw,44px);margin:20px 0 6px}
+  .hero p{margin:0;color:#eaf4ff}
+  .village{position:absolute;left:0;bottom:0;width:100%;height:80px}
+  .box{max-width:760px;margin:22px auto;width:calc(100% - 32px);background:#fffdf8;padding:22px;border-radius:22px;box-shadow:0 10px 30px #0a3d9120;border-top:6px solid #0b5ed7}
+  h2{font-family:Georgia,serif;font-size:22px;color:#0a3d91}
+  input,button{width:100%;padding:13px 16px;margin:6px 0;font-size:15px;border-radius:40px}
+  input{border:2px solid #0a3d9126;background:#fff;color:#0c2340}
+  input:focus{outline:none;border-color:#0b5ed7}
+  button{background:#0a3d91;color:#fff;border:0;cursor:pointer;font-weight:700;transition:.2s}
+  button:hover{background:#0b5ed7;transform:translateY(-2px)}
+  button.rouge{background:#c8372d;margin-top:20px}
+  a{color:#0a3d91;font-weight:700}
+  .msg{margin-top:10px;padding:13px 16px;border-radius:14px;background:#e8f0fb;word-break:break-word;border-left:7px solid #ffc233}
+  .ok{background:#dcf3e6;border-color:#12805c;font-size:18px;font-weight:700}
+  .ko{background:#fbe3e1;border-color:#c8372d;font-size:18px;font-weight:700}
+  .defil{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+  th{background:#0a3d91;color:#fff}
+  td,th{padding:10px;text-align:left;border-bottom:1px solid #0a3d911f}
+  tbody tr:hover td{background:#e8f0fb}
+  .badge{padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;background:#e8f0fb;color:#0a3d91}
+  .b-confirmee{background:#dcf3e6;color:#12805c}
+  .b-annulee{background:#fbe3e1;color:#c8372d}
+  .code{font-family:monospace;cursor:pointer;color:#0b5ed7;text-decoration:underline;white-space:nowrap}
+  .cache{display:none}
+
+:root{--bg:#050816;--card:#111937cc;--card2:#1a2450;--txt:#eef2ff;--mut:#9aa8d4;--ac:#2ee6d6;--ac2:#6d4dff;--sun:#ffb347}
+body{background:radial-gradient(900px 600px at 85% 0,#3b1c8c66,transparent),radial-gradient(800px 600px at 0 40%,#0b6f8a4d,transparent),#050816;background-attachment:fixed;color:var(--txt)}
+body::after{content:"";position:fixed;left:-50%;right:-50%;bottom:0;height:45vh;z-index:-1;background:linear-gradient(#2ee6d633 1px,transparent 1px) 0 0/100% 44px,linear-gradient(90deg,#6d4dff44 1px,transparent 1px) 0 0/44px 100%;transform:perspective(320px) rotateX(62deg);transform-origin:bottom;animation:sol 3s linear infinite;-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000)}
+@keyframes sol{to{background-position:0 44px,0 0}}
+@media(prefers-reduced-motion:reduce){*,body::after{animation:none!important}}
+
+.hero{background:none;padding:44px 16px 20px}
+.hero::before{display:none}
+.hero h1{font-family:'Segoe UI',Arial,sans-serif;background:linear-gradient(100deg,#fff 20%,var(--ac),#b48cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.box{background:var(--card);border:1px solid #ffffff1f;border-top:3px solid var(--ac);box-shadow:0 25px 50px #0009,0 0 30px #6d4dff33;backdrop-filter:blur(10px);transform:perspective(1200px) rotateX(2deg)}
+h2{color:var(--ac);font-family:'Segoe UI',Arial,sans-serif}
+input{background:#050816;color:#fff;border-color:#ffffff26}
+button{background:linear-gradient(90deg,#0e8f9b,var(--ac2));box-shadow:0 6px 0 #0006}
+button.rouge{background:#c8372d}
+a{color:var(--ac)}
+.msg{background:var(--card2);border-color:var(--sun)}
+.ok{background:#0f4a39;border-color:#2ee68a}
+.ko{background:#5a1c25;border-color:#ff6b6b}
+th{background:var(--card2)}
+td,th{border-color:#ffffff1a}
+tbody tr:hover td{background:#ffffff12}
+.code{color:var(--ac)}
+
+html[data-mode="clair"]{--bg:#f4f6ff;--card:#ffffffe6;--card2:#e7ebfb;--txt:#101633;--mut:#4d587f;color-scheme:light}
+html[data-mode="clair"] body{background:#f4f6ff;color:#101633}
+html[data-mode="clair"] body::after{opacity:.45}
+html[data-mode="clair"] a,html[data-mode="clair"] nav a{color:#3b2a9a}
+html[data-mode="clair"] header{background:#fffffff2;border-bottom:1px solid #3b2a9a26}
+html[data-mode="clair"] input,html[data-mode="clair"] select,html[data-mode="clair"] .search select,html[data-mode="clair"] .search input,html[data-mode="clair"] .modal input,html[data-mode="clair"] #cbTxt{background:#fff;color:#101633;border:1px solid #3b2a9a40;color-scheme:light}
+#mode{width:auto;margin:0;padding:8px 14px;border-radius:30px;border:2px solid var(--ac);background:transparent;color:inherit;cursor:pointer;font-weight:700;box-shadow:none}
+
+html[data-mode="clair"] #mode{color:#101633}
+#mode{margin-top:14px}
+html[data-mode="clair"] .hero h1{background:linear-gradient(100deg,#101633,#0e7c86,#5b2bd6);-webkit-background-clip:text;background-clip:text}
+html[data-mode="clair"] .hero p{color:#303a63}
+html[data-mode="clair"] .box{box-shadow:0 18px 40px #2a2f7a26}
+html[data-mode="clair"] h2,html[data-mode="clair"] .code{color:#3b2a9a}
+html[data-mode="clair"] .ok{background:#dcf3e6}
+html[data-mode="clair"] .ko{background:#fbe3e1}
+html[data-mode="clair"] th{color:#101633}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>Espace chauffeur</h1>
+  <p>VoyaTunis : contrôlez les billets de vos passagers.</p>
+  
+</div>
+
+<div class="box">
+  <div id="msg" class="msg">Connectez-vous avec un compte chauffeur.</div>
+  <p><a href="index.html">Page client</a></p>
+</div>
+
+<div class="box" id="zoneAuth">
+  <h2>Connexion chauffeur</h2>
+  <input id="email" placeholder="Email" value="chauffeur@test.com">
+  <input id="mdp" type="password" placeholder="Mot de passe">
+  <button onclick="connecter()">Se connecter</button>
+</div>
+
+<div class="box cache" id="zoneChauffeur">
+  <h2>Réservations d'un trajet</h2>
+  <input id="trajet" type="number" value="1" placeholder="Numéro du trajet">
+  <button onclick="lister()">Afficher les réservations</button>
+  <div class="defil"><table id="tab"></table></div>
+
+  <h2>Vérifier un billet (code du QR)</h2>
+  <input id="code" placeholder="Collez le code du billet">
+  <button onclick="verifier()">Vérifier le billet</button>
+  <div id="res" class="msg cache"></div>
+
+  <button class="rouge" onclick="deconnecter()">Se déconnecter</button>
+</div>
+
+<script>
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const API = location.origin + '/api';
+  let token = null;
+
+  function dire(t) { document.getElementById('msg').textContent = t; }
+
+  async function appel(chemin, methode, corps) {
+    const r = await fetch(API + chemin, {
+      method: methode,
+      headers: { 'Content-Type': 'application/json',
+                 ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+      body: corps ? JSON.stringify(corps) : undefined
+    });
+    return { code: r.status, data: await r.json() };
+  }
+
+  async function connecter() {
+    const r = await appel('/auth/login', 'POST', { email: email.value, mot_de_passe: mdp.value });
+    if (r.code !== 200) return dire('Erreur : ' + (r.data.erreur || r.code));
+    if (r.data.role !== 'chauffeur' && r.data.role !== 'admin')
+      return dire('Ce compte est un compte ' + r.data.role + ' : utilisez la page client.');
+    token = r.data.token;
+    zoneAuth.classList.add('cache');
+    zoneChauffeur.classList.remove('cache');
+    dire('Connecté comme ' + r.data.role + '.');
+    lister();
+  }
+
+  async function lister() {
+    const r = await appel('/chauffeur/trajets/' + trajet.value + '/reservations', 'GET');
+    if (r.code !== 200) return dire('Erreur : ' + (r.data.erreur || r.code));
+    tab.innerHTML = '<tr><th>Place</th><th>Client</th><th>Statut</th><th>Code</th></tr>' +
+      r.data.map(x => `<tr><td>${x.numero_place}</td><td>${esc(x.client)}</td>
+        <td><span class="badge b-${esc(x.statut)}">${esc(x.statut)}</span></td><td><span class="code" title="Cliquez pour vérifier" onclick="code.value=this.textContent;code.scrollIntoView({block:'center'})">${esc(x.code_unique)}</span></td></tr>`).join('');
+    dire(r.data.length + ' réservation(s) pour le trajet ' + trajet.value + '.');
+  }
+
+  async function verifier() {
+    const r = await appel('/chauffeur/verifier', 'POST', { code_unique: code.value.trim() });
+    res.classList.remove('cache', 'ok', 'ko');
+    if (r.data.valide) {
+      res.classList.add('ok');
+      const b = r.data.billet;
+      res.textContent = 'BILLET VALIDE : ' + b.client + ', place ' + b.numero_place +
+        ', ' + b.depart + ' → ' + b.arrivee;
+    } else {
+      res.classList.add('ko');
+      res.textContent = 'BILLET REFUSÉ : ' + (r.data.raison || r.data.erreur || r.code);
+    }
+    lister();
+  }
+
+  function deconnecter() {
+    token = null;
+    zoneChauffeur.classList.add('cache');
+    zoneAuth.classList.remove('cache');
+    dire('Déconnecté.');
+  }
+</script>
+<script>
+(() => {
+  const r=document.documentElement, b=document.createElement('button'); b.id='mode'; b.type='button';
+  const mettre = m => { r.dataset.mode=m; b.textContent = m==='clair' ? '🌙 Sombre' : '☀️ Clair'; try{localStorage.setItem('mode',m)}catch(e){} };
+  let m='sombre'; try{ m=localStorage.getItem('mode')||'sombre'; }catch(e){}
+  b.onclick=()=>mettre(r.dataset.mode==='clair'?'sombre':'clair');
+  document.querySelector('.hero').appendChild(b); mettre(m);
+})();
+</script>
+</body>
+</html>

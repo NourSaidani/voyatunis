@@ -1,0 +1,7 @@
+Integration de Chifouri dans le projet (C:\transport-api)
+
+1. Ouvrir cmd, puis :   cd C:\transport-api
+2. Extraire ce zip ici (le contenu se place dans routes\, chifouri\, public\)
+3. Lancer :             node installer-chifouri.js
+4. Redemarrer :         node app.js
+5. Ouvrir :             http://192.168.1.6:3000/chifouri.html

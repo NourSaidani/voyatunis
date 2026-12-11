@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chifouri - Assistant de voyage</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; font-family: system-ui, "Segoe UI", sans-serif; background: #f4f8f6; color: #14222e; }
+  header { background: #132c47; color: #fff; padding: 12px 20px; border-bottom: 6px solid #16906b; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .mascotte { height: 90px; background: #e9f5f0; border-radius: 16px; padding: 4px 8px; }
+  header h1 { margin: 0; font-size: 28px; }
+  header p { margin: 4px 0 0; color: #bfe3d6; }
+  header .liens { margin-left: auto; display: flex; gap: 14px; align-items: center; font-size: 14px; }
+  header a { color: #bfe3d6; text-decoration: none; font-weight: 600; }
+  header a:hover { text-decoration: underline; }
+  .parle { animation: saut .5s ease 2; }
+  @keyframes saut { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px) rotate(-3deg); } }
+
+  #progression { background: #fff; border-bottom: 1px solid #d3e0da; padding: 12px 20px 10px; }
+  .conteneur { max-width: 700px; margin: 0 auto; }
+  .route { position: relative; height: 10px; background: #d3e0da; border-radius: 6px; margin: 16px 0 8px; }
+  .remplissage { height: 100%; width: 0; background: #16906b; border-radius: 6px; transition: width .6s ease; }
+  .bus { position: absolute; top: -20px; left: 0; font-size: 26px; transform: translateX(-50%); transition: left .6s ease; }
+  .etapes { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0; padding: 0; font-size: 14px; }
+  .etapes li { padding: 6px 8px; border-radius: 8px; background: #eef3f1; color: #5b6b76; text-align: center; overflow-wrap: anywhere; }
+  .etapes li.ok { background: #dff2e8; color: #0f6b4f; font-weight: 700; }
+  .statut { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 14px; color: #5b6b76; }
+  .statut button { font: inherit; font-size: 13px; background: none; border: 1px solid #d3e0da; border-radius: 999px; padding: 3px 10px; cursor: pointer; color: #132c47; }
+
+  #chat { flex: 1; overflow-y: auto; max-width: 700px; width: 100%; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-height: 260px; }
+  .ligne { display: flex; align-items: flex-end; gap: 8px; }
+  .mini { width: 42px; height: 42px; border-radius: 50%; overflow: hidden; background: #e9f5f0; flex: none; border: 2px solid #16906b; }
+  .mini img { width: 240%; max-width: none; margin-left: -68%; margin-top: -7%; display: block; }
+  .msg { max-width: 82%; padding: 10px 14px; border-radius: 16px; font-size: 17px; line-height: 1.4; }
+  .chifouri { background: #fff; border: 1px solid #d3e0da; border-bottom-left-radius: 4px; }
+  .moi { align-self: flex-end; background: #132c47; color: #fff; border-bottom-right-radius: 4px; }
+  .points span { display: inline-block; animation: rebond 1s infinite; }
+  .points span:nth-child(2) { animation-delay: .15s; }
+  .points span:nth-child(3) { animation-delay: .3s; }
+  @keyframes rebond { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-5px); } }
+
+  .billets { display: flex; flex-direction: column; gap: 10px; margin-left: 50px; max-width: calc(100% - 50px); }
+  .billet { background: #fff; border: 1px solid #d3e0da; border-left: 6px solid #d3e0da; border-radius: 12px; padding: 12px 14px; }
+  .billet.meilleur { border-left-color: #16906b; background: #f4fbf8; }
+  .billet .etiquette { font-size: 13px; font-weight: 700; color: #16906b; margin-bottom: 4px; }
+  .billet:not(.meilleur) .etiquette { color: #5b6b76; }
+  .billet .horaire { font-size: 24px; font-weight: 900; color: #132c47; }
+  .billet .infos { font-size: 15px; color: #5b6b76; margin: 4px 0 8px; }
+  .billet .prix { font-weight: 700; color: #5a0a0a; }
+  .btn { font: inherit; font-weight: 700; background: #16906b; color: #fff; border: 0; border-radius: 8px; padding: 8px 16px; cursor: pointer; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.gris { background: #132c47; }
+
+  .idees { display: flex; flex-wrap: wrap; gap: 8px; max-width: 700px; width: 100%; margin: 0 auto; padding: 0 16px; }
+  .idees button { font: inherit; font-size: 14px; padding: 7px 12px; border-radius: 999px; border: 1px solid #16906b; background: #fff; color: #132c47; cursor: pointer; text-align: left; }
+  .idees button:hover { background: #e6f4ee; }
+  form { display: flex; gap: 8px; max-width: 700px; width: 100%; margin: 0 auto; padding: 12px 16px; }
+  input { flex: 1; padding: 12px; font-size: 17px; border: 1px solid #d3e0da; border-radius: 10px; min-width: 0; }
+  form button { padding: 0 20px; font-size: 17px; font-weight: 700; background: #16906b; color: #fff; border: 0; border-radius: 10px; cursor: pointer; }
+  :focus-visible { outline: 3px solid #4aa52a; outline-offset: 2px; }
+
+  /* Fenêtre de réservation */
+  .overlay { position: fixed; inset: 0; background: #000a; display: none; align-items: center; justify-content: center; z-index: 50; padding: 14px; }
+  .overlay.on { display: flex; }
+  .modal { background: #fff; border-radius: 18px; padding: 22px; width: 100%; max-width: 480px; max-height: 92vh; overflow: auto; position: relative; }
+  .modal h3 { margin: 0 0 6px; color: #132c47; }
+  .modal .x { position: absolute; top: 10px; right: 14px; border: 0; background: none; font-size: 26px; cursor: pointer; color: #5b6b76; }
+  .modal input { width: 100%; margin: 5px 0; }
+  .sous { color: #5b6b76; font-size: 14px; margin-bottom: 10px; }
+  .plan { background: #eef3f1; border-radius: 22px 22px 12px 12px; padding: 14px; margin: 10px 0; }
+  .volant { text-align: right; margin-bottom: 8px; }
+  .sieges { display: grid; grid-template-columns: repeat(2, 1fr) 16px repeat(2, 1fr); gap: 7px; }
+  .siege { padding: 8px 0; text-align: center; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; background: #dff2e8; color: #0f6b4f; border: 1px solid #16906b66; }
+  .siege.pris { background: #fde2e0; color: #b32b20; border-color: #e5645a66; cursor: not-allowed; }
+  .siege.sel { background: #16906b; color: #fff; }
+  .leg { display: flex; gap: 14px; justify-content: center; font-size: 12px; color: #5b6b76; }
+  .tickets { display: grid; gap: 14px; text-align: center; }
+  .tickets img { width: 200px; height: 200px; border: 1px solid #d3e0da; border-radius: 10px; padding: 6px; background: #fff; }
+  .tickets small { display: block; font-family: monospace; font-size: 11px; color: #5b6b76; word-break: break-all; }
+  .erreur { color: #b32b20; font-size: 14px; min-height: 18px; }
+
+  @media (max-width: 560px) { .mascotte { height: 64px; } header h1 { font-size: 22px; } .etapes { font-size: 12px; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <img class="mascotte" id="mascotte" src="chifouri.png" alt="Chifouri, votre assistant de voyage">
+  <div>
+    <h1>Chifouri</h1>
+    <p>ECEG – Easy Come, Easy Go</p>
+  </div>
+  <div class="liens">
+    <span id="qui"></span>
+    <a href="/">Accueil VoyaTunis</a>
+  </div>
+</header>
+
+<section id="progression">
+  <div class="conteneur">
+    <div class="route">
+      <div class="remplissage" id="remplissage"></div>
+      <span class="bus" id="bus">🚌</span>
+    </div>
+    <ul class="etapes">
+      <li id="e-destination">📍 Destination</li>
+      <li id="e-heure">⏰ Heure</li>
+      <li id="e-personnes">👥 Personnes</li>
+      <li id="e-bagages">🧳 Bagages</li>
+    </ul>
+    <div class="statut">
+      <span id="statut">0 / 4 infos : dis-moi où tu vas !</span>
+      <button type="button" id="recommencer">Recommencer</button>
+    </div>
+  </div>
+</section>
+
+<div id="chat"></div>
+<div class="idees" id="idees"></div>
+
+<form id="formulaire">
+  <input id="texte" type="text" maxlength="300" placeholder="Ex : je dois être à Sousse avant 10h, on est 3 avec 4 valises" autocomplete="off">
+  <button type="submit">Envoyer</button>
+</form>
+
+<!-- Fenêtre : connexion, choix des places, billets -->
+<div class="overlay" id="ov"><div class="modal">
+  <button class="x" id="fermer" aria-label="Fermer">&times;</button>
+
+  <div id="vAuth" style="display:none">
+    <h3>Connexion</h3>
+    <div class="sous">Connectez-vous pour réserver.</div>
+    <input id="aEmail" placeholder="Email" autocomplete="off">
+    <input id="aMdp" type="password" placeholder="Mot de passe">
+    <div class="erreur" id="aErr"></div>
+    <button class="btn" id="aOk" type="button" style="width:100%">Se connecter</button>
+  </div>
+
+  <div id="vPlaces" style="display:none">
+    <h3 id="pTitre"></h3>
+    <div class="sous" id="pSous"></div>
+    <div class="plan"><div class="volant">🚍 Avant</div><div class="sieges" id="sieges"></div></div>
+    <div class="leg"><span style="color:#0f6b4f">■ Libre</span><span style="color:#b32b20">■ Prise</span><span style="color:#16906b">■ Ton choix</span></div>
+    <div class="erreur" id="pErr"></div>
+    <button class="btn" id="pOk" type="button" style="width:100%" disabled>Choisis tes places</button>
+  </div>
+
+  <div id="vBillets" style="display:none">
+    <h3>Réservation confirmée ✔</h3>
+    <div class="sous" id="bSous"></div>
+    <div class="tickets" id="bListe"></div>
+    <div class="sous" style="margin-top:12px">Présente ces QR Codes au chauffeur.</div>
+  </div>
+</div></div>
+
+<script>
+  const API = location.origin + '/api';
+  const chat = document.getElementById('chat');
+  const texte = document.getElementById('texte');
+  const mascotte = document.getElementById('mascotte');
+  const idees = document.getElementById('idees');
+  const $ = id => document.getElementById(id);
+
+  let besoin = null;
+  let token = sessionStorage.getItem('token');
+  let nomUser = sessionStorage.getItem('nomUser') || '';
+  let tCourant = null, cible = null, choisies = [], maxPlaces = 1;
+
+  const ETAPES = [
+    { cle: 'destination', icone: '📍', nom: 'Destination' },
+    { cle: 'heure',       icone: '⏰', nom: 'Heure' },
+    { cle: 'personnes',   icone: '👥', nom: 'Personnes' },
+    { cle: 'bagages',     icone: '🧳', nom: 'Bagages' },
+  ];
+
+  async function appel(chemin, methode, corps) {
+    const r = await fetch(API + chemin, {
+      method: methode || 'GET',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+      body: corps ? JSON.stringify(corps) : undefined
+    });
+    let data = null; try { data = await r.json(); } catch (e) {}
+    return { code: r.status, data };
+  }
+
+  function majQui() { $('qui').textContent = token ? '👤 ' + nomUser : ''; }
+  function defiler() { chat.scrollTop = chat.scrollHeight; }
+
+  function ajouterMoi(contenu) {
+    const div = document.createElement('div');
+    div.className = 'msg moi'; div.textContent = contenu;
+    chat.appendChild(div); defiler();
+  }
+  function ajouterChifouri(contenu, enAttente) {
+    const ligne = document.createElement('div'); ligne.className = 'ligne';
+    const mini = document.createElement('div'); mini.className = 'mini';
+    const img = document.createElement('img'); img.src = 'chifouri.png'; img.alt = '';
+    mini.appendChild(img);
+    const bulle = document.createElement('div'); bulle.className = 'msg chifouri';
+    if (enAttente) bulle.innerHTML = 'Chifouri démarre le moteur <span class="points"><span>.</span><span>.</span><span>.</span></span>';
+    else bulle.textContent = contenu;
+    ligne.append(mini, bulle); chat.appendChild(ligne); defiler();
+    return ligne;
+  }
+  function faireParler() {
+    mascotte.classList.remove('parle'); void mascotte.offsetWidth; mascotte.classList.add('parle');
+  }
+
+  function majProgression() {
+    let n = 0;
+    for (const e of ETAPES) {
+      const li = $('e-' + e.cle);
+      const v = besoin && besoin[e.cle] !== null && besoin[e.cle] !== undefined ? besoin[e.cle] : null;
+      if (v !== null) { n++; li.className = 'ok'; li.textContent = '✓ ' + e.icone + ' ' + v; }
+      else { li.className = ''; li.textContent = e.icone + ' ' + e.nom; }
+    }
+    const pct = (n / 4) * 100;
+    $('remplissage').style.width = pct + '%';
+    $('bus').style.left = pct + '%';
+    $('statut').textContent = n === 4 ? 'Tout est prêt ! 🎉 Chifouri a trouvé tes trajets.' : n + ' / 4 infos : continue, on y est presque !';
+  }
+
+  function afficherTrajets(trajets) {
+    if (!trajets || !trajets.length) return;
+    const liste = document.createElement('div'); liste.className = 'billets';
+    trajets.forEach((t, i) => {
+      const billet = document.createElement('div');
+      billet.className = 'billet' + (i === 0 ? ' meilleur' : '');
+      const et = document.createElement('div'); et.className = 'etiquette';
+      et.textContent = (i === 0 ? '⭐ Recommandé' : 'Autre option') + ' · ' + t.jour;
+      const h = document.createElement('div'); h.className = 'horaire';
+      h.textContent = t.depart + '  ➜  ' + t.arrivee;
+      const inf = document.createElement('div'); inf.className = 'infos';
+      inf.textContent = t.de + ' → ' + t.vers + ' · ' + t.vehicule + ' · ' + t.places + ' places · ';
+      const prix = document.createElement('span'); prix.className = 'prix';
+      prix.textContent = t.prix + ' DT par personne';
+      inf.appendChild(prix);
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn'; b.textContent = 'Réserver ce trajet';
+      b.addEventListener('click', () => demarrerReservation(t));
+      billet.append(et, h, inf, b); liste.appendChild(billet);
+    });
+    chat.appendChild(liste); defiler();
+  }
+
+  async function envoyer(message) {
+    message = message.trim();
+    if (!message) return;
+    idees.style.display = 'none';
+    ajouterMoi(message); texte.value = '';
+    const attente = ajouterChifouri('', true);
+    try {
+      const r = await fetch(API + '/chifouri/chat', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message, besoin })
+      });
+      const data = await r.json();
+      attente.remove();
+      if (data.besoin) { besoin = data.besoin; majProgression(); }
+      ajouterChifouri(data.reponse || data.error);
+      afficherTrajets(data.trajets);
+      faireParler();
+    } catch {
+      attente.remove();
+      ajouterChifouri('Oups, le serveur ne répond pas. Vérifie que node app.js est lancé.');
+    }
+  }
+
+  $('formulaire').addEventListener('submit', e => { e.preventDefault(); envoyer(texte.value); });
+  $('recommencer').addEventListener('click', () => {
+    besoin = null; majProgression(); ajouterChifouri('C’est reparti à zéro ! Où veux-tu aller ?'); faireParler();
+  });
+
+  /* ---------- Réservation ---------- */
+  function voir(id) { ['vAuth', 'vPlaces', 'vBillets'].forEach(x => $(x).style.display = x === id ? '' : 'none'); }
+  function fermerModal() { $('ov').classList.remove('on'); }
+  $('fermer').addEventListener('click', fermerModal);
+
+  async function demarrerReservation(t) {
+    tCourant = t;
+    maxPlaces = Math.max(1, Math.min(Number(besoin && besoin.personnes) || 1, 8));
+    const r = await appel('/trajets');
+    const nb = maxPlaces;
+    const liste = (r.code === 200 ? r.data : []).filter(x => x.depart === 'Tunis' && x.arrivee === t.vers && x.places_libres >= nb);
+    if (!liste.length) {
+      ajouterChifouri('Désolé, aucun départ Tunis → ' + t.vers + ' avec ' + nb + ' place(s) libre(s) n’est ouvert à la réservation pour le moment.');
+      return faireParler();
+    }
+    cible = liste[0];
+    $('ov').classList.add('on');
+    if (!token) { voir('vAuth'); $('aErr').textContent = ''; return; }
+    chargerPlaces();
+  }
+
+  $('aOk').addEventListener('click', async () => {
+    const r = await appel('/auth/login', 'POST', { email: $('aEmail').value, mot_de_passe: $('aMdp').value });
+    if (r.code !== 200) { $('aErr').textContent = (r.data && r.data.erreur) || 'Erreur de connexion'; return; }
+    if (r.data.role !== 'client') { $('aErr').textContent = 'Ce compte est un compte ' + r.data.role + ' : utilisez un compte client.'; return; }
+    token = r.data.token; nomUser = $('aEmail').value.split('@')[0];
+    sessionStorage.setItem('token', token); sessionStorage.setItem('role', r.data.role); sessionStorage.setItem('nomUser', nomUser);
+    majQui(); chargerPlaces();
+  });
+
+  async function chargerPlaces() {
+    const r = await appel('/trajets/' + cible.id + '/places');
+    if (r.code !== 200) { ajouterChifouri('Trajet introuvable.'); return fermerModal(); }
+    const d = r.data; choisies = []; voir('vPlaces');
+    $('pTitre').textContent = d.depart + ' → ' + d.arrivee;
+    $('pSous').textContent = 'Départ ' + new Date(d.date_heure).toLocaleString('fr-FR', { weekday: 'long', day: '2-digit', month: 'long', hour: '2-digit', minute: '2-digit' })
+      + ' · choisis ' + maxPlaces + ' place(s) maximum';
+    $('pErr').textContent = '';
+    let h = '';
+    for (let n = 1; n <= d.capacite; n++) {
+      if ((n - 1) % 4 === 2) h += '<div></div>';
+      h += '<div class="siege' + (d.prises.includes(n) ? ' pris' : '') + '" data-n="' + n + '">' + n + '</div>';
+    }
+    $('sieges').innerHTML = h;
+    majBoutonPlaces();
+  }
+
+  function majBoutonPlaces() {
+    const b = $('pOk');
+    b.disabled = choisies.length === 0;
+    b.textContent = choisies.length ? 'Réserver : place(s) ' + choisies.join(', ') : 'Choisis tes places';
+  }
+  $('sieges').addEventListener('click', e => {
+    const s = e.target.closest('.siege');
+    if (!s || s.classList.contains('pris')) return;
+    const n = Number(s.dataset.n);
+    if (choisies.includes(n)) { choisies = choisies.filter(x => x !== n); s.classList.remove('sel'); }
+    else if (choisies.length < maxPlaces) { choisies.push(n); s.classList.add('sel'); }
+    else $('pErr').textContent = 'Tu as demandé ' + maxPlaces + ' place(s) pour ce groupe.';
+    majBoutonPlaces();
+  });
+
+  $('pOk').addEventListener('click', async () => {
+    $('pOk').disabled = true;
+    const faits = [], echecs = [];
+    for (const n of choisies) {
+      const r = await appel('/reservations', 'POST', { trajet_id: cible.id, numero_place: n });
+      if (r.code === 201) faits.push({ id: r.data.id, place: n }); else echecs.push(n);
+    }
+    if (!faits.length) { $('pErr').textContent = 'Place(s) déjà prise(s). Choisis-en d’autres.'; return chargerPlaces(); }
+    voir('vBillets');
+    $('bSous').textContent = cible.depart + ' → ' + cible.arrivee + (echecs.length ? ' · place(s) refusée(s) : ' + echecs.join(', ') : '');
+    $('bListe').innerHTML = '';
+    for (const f of faits) {
+      const q = await appel('/reservations/' + f.id + '/qr');
+      const div = document.createElement('div');
+      const titre = document.createElement('b'); titre.textContent = 'Place ' + f.place;
+      div.appendChild(titre);
+      if (q.code === 200) {
+        const img = document.createElement('img'); img.src = q.data.qr; img.alt = 'QR Code place ' + f.place;
+        const small = document.createElement('small'); small.textContent = q.data.code_unique;
+        div.append(document.createElement('br'), img, small);
+      } else { div.append(' : QR indisponible'); }
+      $('bListe').appendChild(div);
+    }
+    ajouterChifouri('Réservation faite ! 🎉 ' + faits.length + ' place(s) sur le Tunis → ' + tCourant.vers + '. Bon voyage !');
+    faireParler();
+  });
+
+  [
+    'Je dois être à Sousse avant 23h, on est 3 avec 4 valises',
+    'Je veux aller à Sfax',
+    'Hammamet à 21h, seul, sans bagage'
+  ].forEach(t => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = t;
+    b.addEventListener('click', () => envoyer(t)); idees.appendChild(b);
+  });
+
+  majQui(); majProgression();
+  fetch(API + '/chifouri/hello').then(r => r.json()).then(d => { ajouterChifouri(d.message); faireParler(); });
+</script>
+</body>
+</html>

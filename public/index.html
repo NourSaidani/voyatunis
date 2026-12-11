@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoyaTunis - Réservation de transport</title>
+<style>
+:root{--bg:#0b1220;--card:#121b2e;--card2:#18243d;--txt:#e8eefc;--mut:#8ea0c4;--ac:#22d3ee;--ac2:#6366f1;--ok:#22c55e;--ko:#ef4444}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--txt)}
+a{color:var(--ac);text-decoration:none}
+header{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 28px;background:#0b1220ee;border-bottom:1px solid #ffffff14}
+.logo{font-size:22px;font-weight:800}
+.logo span{color:var(--ac)}
+nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.btn{border:0;cursor:pointer;padding:10px 18px;border-radius:12px;font-weight:600;font-size:14px;color:#fff;background:linear-gradient(90deg,var(--ac2),#8b5cf6);transition:.2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.sec{background:#ffffff14}
+.btn.ko{background:var(--ko)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.hero{position:relative;overflow:hidden;padding:44px 20px 70px;text-align:center;background:linear-gradient(135deg,#0f2a5c,#3b1d8f,#0e7490);background-size:300% 300%;animation:flow 14s ease infinite}
+@keyframes flow{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
+.hero h1{font-size:36px;margin:0 0 10px}
+.hero p{color:#cfe0ff;font-size:17px;margin:0 0 24px}
+.bus{position:absolute;bottom:8px;left:-120px;font-size:40px;animation:roule 16s linear infinite}
+@keyframes roule{to{left:110%}}
+.search{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:760px;margin:auto;background:#0b122099;padding:16px;border-radius:18px}
+.search select,.search input{flex:1;min-width:150px;padding:12px;border-radius:10px;border:1px solid #ffffff22;background:#0b1220;color:var(--txt);font-size:15px;color-scheme:dark}
+main{max-width:1100px;margin:0 auto 60px;padding:0 20px}
+h2{margin:32px 0 18px;font-size:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid #ffffff12;border-radius:18px;padding:20px;transition:.25s}
+.card:hover{transform:translateY(-4px);border-color:var(--ac)}
+.route{font-size:20px;font-weight:700}
+.route .ar{color:var(--ac)}
+.meta{color:var(--mut);font-size:14px;margin:8px 0 14px}
+.jauge{height:8px;border-radius:8px;background:#ffffff14;overflow:hidden}
+.jauge i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--ac))}
+.lib{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin:6px 0 14px}
+.card .btn{width:100%}
+.badge{padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.b-confirmee{background:#22c55e26;color:var(--ok)}
+.b-utilisee{background:#6366f126;color:#a5b4fc}
+.b-annulee{background:#ef444426;color:var(--ko)}
+.overlay{position:fixed;inset:0;background:#000000a8;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.overlay.on{display:flex}
+.modal{background:var(--card);border:1px solid #ffffff1f;border-radius:20px;padding:24px;width:100%;max-width:460px;max-height:92vh;overflow:auto;position:relative}
+.modal h3{margin:0 0 12px}
+.x{position:absolute;top:12px;right:16px;background:none;border:0;color:var(--mut);font-size:24px;cursor:pointer}
+.modal input{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ffffff22;background:#0b1220;color:var(--txt);font-size:15px}
+.tabs{display:flex;gap:8px;margin-bottom:10px}
+.tabs button{flex:1;padding:10px;border:0;border-radius:10px;background:#ffffff10;color:var(--txt);cursor:pointer;font-weight:600}
+.tabs button.on{background:linear-gradient(90deg,var(--ac2),#8b5cf6)}
+.bus-plan{background:var(--card2);border-radius:26px 26px 14px 14px;padding:16px 14px;margin:12px 0}
+.volant{text-align:right;margin-bottom:8px}
+.seats{display:grid;grid-template-columns:repeat(2,1fr) 18px repeat(2,1fr);gap:8px}
+.seat{padding:9px 0;text-align:center;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;background:#22c55e22;color:var(--ok);border:1px solid #22c55e55}
+.seat.pris{background:#ef444422;color:var(--ko);border-color:#ef444455;cursor:not-allowed}
+.seat.sel{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;border-color:transparent}
+.leg{display:flex;gap:14px;font-size:12px;color:var(--mut);justify-content:center}
+.ticket{text-align:center}
+.ticket img{background:#fff;padding:8px;border-radius:12px;width:220px;height:220px}
+.code{font-family:monospace;font-size:12px;color:var(--mut);word-break:break-all;margin:8px 0}
+.mes{display:flex;gap:14px;align-items:center;justify-content:space-between;background:var(--card);padding:14px 18px;border-radius:14px;margin-bottom:10px;flex-wrap:wrap}
+.mes small{color:var(--mut)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111a2e;border:1px solid var(--ac);padding:12px 22px;border-radius:12px;z-index:99;opacity:0;pointer-events:none;transition:.35s}
+.toast.on{opacity:1}
+.vide{color:var(--mut);padding:20px;text-align:center;grid-column:1/-1}
+footer{text-align:center;color:var(--mut);padding:24px;font-size:13px;border-top:1px solid #ffffff10}
+
+
+h2{scroll-margin-top:150px}
+#cbBtn{position:fixed;right:20px;bottom:20px;z-index:40;background:var(--sun);color:var(--txt);font-size:15px;box-shadow:0 10px 25px #0005}
+#cb{position:fixed;right:20px;bottom:80px;z-index:41;width:min(340px,calc(100vw - 40px));height:min(440px,65vh);display:none;flex-direction:column;background:var(--card);border-radius:20px;overflow:hidden;box-shadow:0 20px 50px #0006;border:2px solid var(--ac2)}
+#cb.on{display:flex}
+#cbTete{background:var(--ac2);color:#fff;padding:14px;font-weight:700}
+#cbMsg{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+#cbMsg div{padding:9px 12px;border-radius:14px;white-space:pre-line;font-size:14px;max-width:88%;background:var(--card2)}
+#cbMsg div.moi{align-self:flex-end;background:var(--ac);color:#fff}
+#cbForm{display:flex;gap:6px;padding:10px;border-top:1px solid #0a3d9122}
+#cbTxt{flex:1;min-width:0;padding:10px;border-radius:20px;border:2px solid #0a3d9126}
+
+:root{--bg:#050816;--card:#111937cc;--card2:#1a2450;--txt:#eef2ff;--mut:#9aa8d4;--ac:#2ee6d6;--ac2:#6d4dff;--sun:#ffb347}
+body{background:radial-gradient(900px 600px at 85% 0,#3b1c8c66,transparent),radial-gradient(800px 600px at 0 40%,#0b6f8a4d,transparent),#050816;background-attachment:fixed;color:var(--txt)}
+body::after{content:"";position:fixed;left:-50%;right:-50%;bottom:0;height:45vh;z-index:-1;background:linear-gradient(#2ee6d633 1px,transparent 1px) 0 0/100% 44px,linear-gradient(90deg,#6d4dff44 1px,transparent 1px) 0 0/44px 100%;transform:perspective(320px) rotateX(62deg);transform-origin:bottom;animation:sol 3s linear infinite;-webkit-mask:linear-gradient(transparent,#000);mask:linear-gradient(transparent,#000)}
+@keyframes sol{to{background-position:0 44px,0 0}}
+@media(prefers-reduced-motion:reduce){*,body::after{animation:none!important}}
+
+header{background:#070b1fe6;border-bottom:1px solid #2ee6d633}
+.logo{font-size:26px;letter-spacing:1px}
+.logo span{background:linear-gradient(90deg,var(--ac),#b48cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;max-width:1100px;margin:auto;background:none;animation:none;text-align:left;padding:40px 20px;overflow:visible}
+.hero h1{font-size:clamp(34px,5vw,58px);line-height:1.08;margin-bottom:16px;background:linear-gradient(100deg,#fff 30%,var(--ac) 65%,#b48cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.search{margin:0;justify-content:flex-start;background:#111937b3;border:1px solid #ffffff1f;box-shadow:0 20px 50px #0008}
+.search .btn{width:100%}
+.scene{perspective:1000px}
+.carte{transform:rotateX(var(--rx,22deg)) rotateY(var(--ry,-18deg));transform-style:preserve-3d;transition:transform .15s;border-radius:30px;padding:12px;background:linear-gradient(145deg,#17214acc,#0a0f2acc);border:1px solid #2ee6d655;box-shadow:-18px 30px 60px #000a,0 0 50px #6d4dff44}
+.carte svg{display:block;width:100%;max-height:520px;overflow:visible;transform:translateZ(45px)}
+.pays{fill:#2ee6d618;stroke:var(--ac);stroke-width:2.5;filter:drop-shadow(0 0 8px #2ee6d6)}
+.ligne{fill:none;stroke:var(--sun);stroke-width:3;stroke-dasharray:8 7;animation:file 1s linear infinite;opacity:.85}
+@keyframes file{to{stroke-dashoffset:-30}}
+.trace{cursor:pointer}
+.trace .zone{fill:none;stroke:transparent;stroke-width:16}
+.trace:hover .ligne{stroke:#fff;stroke-width:5}
+.ville circle{fill:#fff;stroke:var(--ac2);stroke-width:3}
+.ville text{fill:#fff;font-size:17px;font-weight:700;paint-order:stroke;stroke:#050816;stroke-width:4px}
+.aide{text-align:center;color:var(--mut);font-size:13px;margin-top:16px}
+.grid{perspective:1200px;gap:28px}
+.card{position:relative;transform-style:preserve-3d;backdrop-filter:blur(10px);border:1px solid #ffffff1f;box-shadow:0 20px 40px #0007;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .12s,box-shadow .25s}
+.card:hover{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.03);box-shadow:0 30px 60px #000a,0 0 30px #2ee6d655}
+.card>*{transform:translateZ(28px)}
+.card .route{font-size:23px;transform:translateZ(50px)}
+.card .btn{transform:translateZ(40px);background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.modal{background:#111937;box-shadow:0 0 60px #6d4dff66}
+.bus-plan{background:var(--card2);transform:perspective(700px) rotateX(8deg)}
+.seat{box-shadow:0 5px 0 #0006}
+.seat.sel{background:var(--sun);color:#111;transform:translateY(-4px)}
+.mes{border-left:5px solid var(--ac)}
+#cbBtn{color:#111}
+#cb{background:#111937;border-color:var(--ac)}
+#cbTxt{background:#050816;color:#fff}
+#cbMsg div.moi{color:#04121f}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.carte{max-width:340px;margin:auto}}
+
+#ciel{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.route3d{position:relative;height:230px;overflow:hidden;perspective:900px;border-block:1px solid #2ee6d655;background:linear-gradient(#0000,#6d4dff33)}
+.asphalte{position:absolute;left:-10%;right:-10%;bottom:0;height:120px;background:#0b0f24;transform:rotateX(55deg);transform-origin:bottom;border-top:4px solid var(--ac);box-shadow:0 0 40px #2ee6d6}
+.asphalte::after{content:"";position:absolute;left:0;right:0;top:55%;height:8px;background:repeating-linear-gradient(90deg,var(--sun) 0 50px,#0000 50px 100px);animation:defile .5s linear infinite}
+@keyframes defile{to{background-position:-100px 0}}
+.car{position:absolute;left:50%;bottom:62px;width:230px;height:82px;margin-left:-115px;transform-style:preserve-3d;animation:tourne 9s ease-in-out infinite}
+@keyframes tourne{0%,100%{transform:translateX(-60px) rotateX(-8deg) rotateY(-32deg)}50%{transform:translateX(60px) rotateX(-8deg) rotateY(32deg)}}
+.f{position:absolute;border-radius:14px;background:linear-gradient(135deg,var(--ac),var(--ac2))}
+.av,.ar2{inset:0;backface-visibility:hidden}
+.av{transform:translateZ(36px)}.ar2{transform:rotateY(180deg) translateZ(36px)}
+.g,.d{width:72px;height:82px;left:79px;backface-visibility:hidden}
+.g{transform:rotateY(-90deg) translateZ(115px)}.d{transform:rotateY(90deg) translateZ(115px)}
+.haut{width:230px;height:72px;top:5px;transform:rotateX(90deg) translateZ(41px);background:#b9fff6}
+.f.av::before,.f.ar2::before{content:"";position:absolute;left:14px;right:14px;top:13px;height:30px;background:repeating-linear-gradient(90deg,#dffcff 0 30px,#0000 30px 42px)}
+.f.av::after{content:"VoyaTunis";position:absolute;left:0;right:0;bottom:8px;text-align:center;font-weight:800;letter-spacing:3px;color:#fff}
+.f.d::before,.f.g::before{content:"";position:absolute;inset:12px 10px 30px;background:#dffcff;border-radius:6px}
+.roue{position:absolute;bottom:-17px;width:38px;height:38px;border-radius:50%;border:8px solid #05060d;background:conic-gradient(#fff,#445,#fff,#445,#fff);transform:translateZ(40px);animation:rot .5s linear infinite}
+.r1{left:28px}.r2{right:28px}
+@keyframes rot{to{rotate:360deg}}
+.stats{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;max-width:900px;margin:26px auto 0;padding:0 20px}
+.stat{flex:1;min-width:180px;text-align:center;padding:18px;border-radius:20px;background:var(--card);border:1px solid #ffffff1f;box-shadow:0 8px 0 #0007}
+.stat b{display:block;font-size:44px;color:var(--ac);text-shadow:0 0 20px var(--ac)}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;bottom:0;width:40px;left:-60px;background:#fff6;transform:skewX(-20deg);animation:reflet 3.5s infinite}
+@keyframes reflet{40%,100%{left:120%}}
+.overlay.on .ticket{animation:retourne .8s both}
+@keyframes retourne{from{opacity:0;transform:perspective(900px) rotateY(120deg) scale(.6)}}
+.confetti{position:fixed;top:-12px;width:9px;height:15px;z-index:100;pointer-events:none;animation:chute 2.6s ease-in forwards}
+@keyframes chute{to{transform:translate(var(--dx),110vh) rotate(900deg)}}
+@media(prefers-reduced-motion:reduce){.confetti,#ciel{display:none}.car{transform:rotateY(-25deg)}}
+
+@property --tour{syntax:"<angle>";initial-value:0deg;inherits:false}
+#aurore{position:fixed;inset:-20%;z-index:-2;pointer-events:none;filter:blur(70px);opacity:.55;background:radial-gradient(35% 30% at 20% 25%,var(--ac),#0000 70%),radial-gradient(30% 40% at 80% 20%,var(--ac2),#0000 70%),radial-gradient(40% 30% at 60% 85%,var(--rose,#ff3fa4),#0000 70%);animation:aurore 12s ease-in-out infinite alternate}
+@keyframes aurore{50%{transform:translate(6%,-5%) rotate(8deg) scale(1.1)}100%{transform:translate(-6%,6%) rotate(-8deg)}}
+body{background:#040613}
+.hero h1{background:linear-gradient(100deg,#fff,var(--ac),var(--rose,#ff3fa4),var(--ac2),#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;animation:holo 7s linear infinite}
+@keyframes holo{to{background-position:300% 0}}
+.card,.stat,.search{border:2px solid transparent;background:linear-gradient(#0d1330e6,#0d1330e6) padding-box,conic-gradient(from var(--tour),var(--ac),var(--ac2),var(--rose,#ff3fa4),var(--sun),var(--ac)) border-box;animation:tourbord 5s linear infinite}
+@keyframes tourbord{to{--tour:360deg}}
+#halo{position:fixed;left:0;top:0;width:360px;height:360px;margin:-180px;border-radius:50%;pointer-events:none;z-index:15;background:radial-gradient(var(--ac),#0000 65%);opacity:.12;transform:translate(-999px,-999px)}
+#intro{position:fixed;inset:0;z-index:200;display:grid;place-content:center;text-align:center;background:#040613;pointer-events:none;animation:sortie .6s 1.8s forwards}
+#intro b{font-size:clamp(44px,10vw,110px);letter-spacing:4px;background:linear-gradient(90deg,var(--ac),var(--rose,#ff3fa4),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent;animation:zoom 1.4s both}
+#intro i{height:4px;margin-top:14px;background:var(--ac);box-shadow:0 0 20px var(--ac);animation:barre 1.7s both}
+@keyframes zoom{from{opacity:0;transform:scale(.4);letter-spacing:40px}}
+@keyframes barre{from{width:0}to{width:100%}}
+@keyframes sortie{to{opacity:0;visibility:hidden;transform:scale(1.4)}}
+#ambiances{display:flex;gap:8px}
+#ambiances button{width:22px;height:22px;border-radius:50%;border:2px solid #fff;cursor:pointer;padding:0}
+.robot{display:inline-block;vertical-align:middle;position:relative;width:26px;height:21px;border-radius:9px;background:#071029;border:2px solid var(--ac);margin-right:4px}
+.robot::before{content:"";position:absolute;left:4px;top:6px;width:4px;height:5px;border-radius:3px;background:var(--ac);box-shadow:10px 0 var(--ac);animation:clin 3s infinite}
+.robot::after{content:"";position:absolute;left:9px;top:-8px;width:4px;height:6px;border-radius:3px;background:var(--rose,#ff3fa4)}
+@keyframes clin{94%{transform:scaleY(.1)}}
+#cbBtn:hover,#cbBtn:focus{animation-play-state:paused}
+#cbBtn{border-radius:50px;padding:14px 20px;background:linear-gradient(90deg,var(--ac),var(--sun));animation:flotte 2.5s ease-in-out infinite}
+@keyframes flotte{50%{translate:0 -8px}}
+main{padding-bottom:70px}
+@media(prefers-reduced-motion:reduce){#intro,#halo{display:none}}
+
+html[data-mode="clair"]{--bg:#f4f6ff;--card:#ffffffe6;--card2:#e7ebfb;--txt:#101633;--mut:#4d587f;color-scheme:light}
+html[data-mode="clair"] body{background:#f4f6ff;color:#101633}
+html[data-mode="clair"] body::after{opacity:.45}
+html[data-mode="clair"] a,html[data-mode="clair"] nav a{color:#3b2a9a}
+html[data-mode="clair"] header{background:#fffffff2;border-bottom:1px solid #3b2a9a26}
+html[data-mode="clair"] input,html[data-mode="clair"] select,html[data-mode="clair"] .search select,html[data-mode="clair"] .search input,html[data-mode="clair"] .modal input,html[data-mode="clair"] #cbTxt{background:#fff;color:#101633;border:1px solid #3b2a9a40;color-scheme:light}
+#mode{width:auto;margin:0;padding:8px 14px;border-radius:30px;border:2px solid var(--ac);background:transparent;color:inherit;cursor:pointer;font-weight:700;box-shadow:none}
+
+html[data-mode="clair"] #aurore{opacity:.28}
+html[data-mode="clair"] .logo span{background:linear-gradient(90deg,#0e7c86,#5b2bd6);-webkit-background-clip:text;background-clip:text}
+html[data-mode="clair"] .hero h1{background:linear-gradient(100deg,#101633,#0e7c86,#b0176f,#4b2bd6,#101633);background-size:300% 100%;-webkit-background-clip:text;background-clip:text}
+html[data-mode="clair"] .hero p{color:#303a63}
+html[data-mode="clair"] .card,html[data-mode="clair"] .stat,html[data-mode="clair"] .search{background:linear-gradient(#fffffff0,#fffffff0) padding-box,conic-gradient(from var(--tour),var(--ac),var(--ac2),var(--rose,#ff3fa4),var(--sun),var(--ac)) border-box;box-shadow:0 16px 34px #2a2f7a26}
+html[data-mode="clair"] .stat b{color:#3b2a9a;text-shadow:none}
+html[data-mode="clair"] .carte{background:linear-gradient(145deg,#fff,#e4e9ff);box-shadow:-18px 30px 50px #2a2f7a33}
+html[data-mode="clair"] .pays{stroke:#0e7c86;filter:none}
+html[data-mode="clair"] .ligne{stroke:#e8590c}
+html[data-mode="clair"] .trace:hover .ligne{stroke:#101633}
+html[data-mode="clair"] .trace circle{fill:#101633}
+html[data-mode="clair"] .ville text{fill:#101633;stroke:#fff}
+html[data-mode="clair"] .route .ar{color:#0e7c86}
+html[data-mode="clair"] .route3d{background:linear-gradient(#fff0,#c9d2ff)}
+html[data-mode="clair"] .asphalte{background:#3a416b}
+html[data-mode="clair"] .modal,html[data-mode="clair"] #cb{background:#fff;color:#101633}
+html[data-mode="clair"] .btn.sec{background:#e7ebfb;color:#3b2a9a}
+html[data-mode="clair"] .tabs button:not(.on){background:#e7ebfb;color:#101633}
+html[data-mode="clair"] .mes,html[data-mode="clair"] .toast{background:#fff;color:#101633;box-shadow:0 8px 20px #2a2f7a1f}
+html[data-mode="clair"] .b-confirmee{color:#0b6b45}
+html[data-mode="clair"] .b-utilisee{color:#3b2a9a}
+html[data-mode="clair"] .jauge{background:#dfe4f8}
+html[data-mode="clair"] footer{background:#fff;color:#4d587f}
+html[data-mode="clair"] #cbMsg div.moi{color:#04121f}
+html[data-mode="clair"] #halo{opacity:.08}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">&#128652; Voya<span>Tunis</span></div>
+  <nav>
+    <a href="#trajets">Trajets</a>
+    <a href="#billets" id="lienBillets" style="display:none">Mes billets</a>
+    <a href="chauffeur.html">Espace chauffeur</a>
+    <span id="user"></span>
+    <button class="btn" id="btnAuth">Connexion</button>
+  </nav>
+</header>
+
+<section class="hero">
+<div>
+  <h1>Voyagez simplement, réservez en 3 clics</h1>
+  <p>Choisissez votre trajet, votre place, et recevez votre billet avec QR Code.</p>
+  <div class="search">
+    <select autocomplete="off" id="fDep" onchange="filtrer()"><option value="">Départ : toutes les villes</option></select>
+    <select autocomplete="off" id="fArr" onchange="filtrer()"><option value="">Arrivée : toutes les villes</option></select>
+    <input autocomplete="off" id="fDate" type="date" onchange="filtrer()">
+    <button class="btn" onclick="toutVoir()">Voir tous les trajets</button>
+  </div>
+  
+</div>
+<div class="scene"><div class="carte" id="carte"></div><div class="aide">Cliquez sur une ligne orange pour voir le trajet.</div></div>
+</section>
+
+
+<div class="route3d" aria-hidden="true"><div class="asphalte"></div>
+  <div class="car"><div class="f av"></div><div class="f ar2"></div><div class="f g"></div><div class="f d"></div><div class="f haut"></div><div class="roue r1"></div><div class="roue r2"></div></div>
+</div>
+<div class="stats"><div class="stat"><b id="sT">0</b>trajets</div><div class="stat"><b id="sV">0</b>villes</div><div class="stat"><b id="sP">0</b>places libres</div></div>
+
+<main>
+  <h2 id="trajets">Trajets disponibles</h2>
+  <div class="grid" id="liste"><div class="vide">Chargement des trajets...</div></div>
+
+  <div id="zoneBillets" style="display:none">
+    <h2 id="billets">Mes billets</h2>
+    <div id="mesBillets"></div>
+  </div>
+</main>
+<footer>VoyaTunis &middot; Projet Scrum &middot; Rawen Nour &middot; Réseau 192.168.1.X</footer>
+
+<div class="overlay" id="ovAuth"><div class="modal">
+  <button class="x" onclick="fermer('ovAuth')">&times;</button>
+  <h3>Bienvenue</h3>
+  <div class="tabs"><button id="tL" class="on" onclick="onglet('L')">Connexion</button><button id="tI" onclick="onglet('I')">Inscription</button></div>
+  <div id="pI" style="display:none"><input id="nom" placeholder="Nom complet"></div>
+  <input id="email" placeholder="Email">
+  <input id="mdp" type="password" placeholder="Mot de passe">
+  <button class="btn" style="width:100%;margin-top:8px" id="btnOk" onclick="validerAuth()">Se connecter</button>
+</div></div>
+
+<div class="overlay" id="ovPlaces"><div class="modal">
+  <button class="x" onclick="fermer('ovPlaces')">&times;</button>
+  <h3 id="pTitre"></h3>
+  <div id="pSous" style="color:var(--mut);font-size:14px"></div>
+  <div class="bus-plan"><div class="volant">Avant du bus</div><div class="seats" id="seats"></div></div>
+  <div class="leg"><span style="color:var(--ok)">&#9632; Libre</span><span style="color:var(--ko)">&#9632; Prise</span><span style="color:var(--ac)">&#9632; Votre choix</span></div>
+  <button class="btn" style="width:100%;margin-top:14px" id="btnRes" onclick="confirmer()" disabled>Choisissez une place</button>
+</div></div>
+
+<div class="overlay" id="ovBillet"><div class="modal ticket">
+  <button class="x" onclick="fermer('ovBillet')">&times;</button>
+  <h3>Votre billet</h3>
+  <div id="bInfo" style="color:var(--mut);font-size:14px;margin-bottom:10px"></div>
+  <img id="bQr" alt="QR Code du billet">
+  <div class="code" id="bCode"></div>
+  <small style="color:var(--mut)">Présentez ce QR Code au chauffeur.</small>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = location.origin + '/api';
+let token = sessionStorage.getItem('token');
+let nomUser = sessionStorage.getItem('nomUser') || '';
+let trajets = [], courant = null, placeChoisie = null, modeInscription = false;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = d => new Date(d).toLocaleString('fr-FR', {weekday:'short', day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'});
+
+function toast(t){ const e=$('toast'); e.textContent=t; e.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(()=>e.classList.remove('on'),3200); }
+function ouvrir(id){ $(id).classList.add('on'); }
+function fermer(id){ $(id).classList.remove('on'); }
+
+async function appel(chemin, methode, corps){
+  try {
+    const r = await fetch(API + chemin, {
+      method: methode || 'GET',
+      cache: 'no-store',
+      headers: {'Content-Type':'application/json', ...(token ? {Authorization:'Bearer '+token} : {})},
+      body: corps ? JSON.stringify(corps) : undefined
+    });
+    let data = null;
+    try { data = await r.json(); } catch(e) {}
+    return {code:r.status, data};
+  } catch (e) {
+    return {code:0, data:{erreur:'Serveur injoignable'}};
+  }
+}
+
+/* ---------- Authentification ---------- */
+function majEntete(){
+  const co = !!token;
+  $('user').textContent = co ? nomUser : '';
+  $('btnAuth').textContent = co ? 'Déconnexion' : 'Connexion';
+  $('btnAuth').onclick = co ? deconnecter : ouvrirAuth;
+  $('lienBillets').style.display = co ? '' : 'none';
+  $('zoneBillets').style.display = co ? '' : 'none';
+  if (co) mesBillets();
+}
+function ouvrirAuth(){ ouvrir('ovAuth'); }
+function onglet(t){
+  modeInscription = (t==='I');
+  $('tL').classList.toggle('on', !modeInscription);
+  $('tI').classList.toggle('on', modeInscription);
+  $('pI').style.display = modeInscription ? '' : 'none';
+  $('btnOk').textContent = modeInscription ? "S'inscrire" : 'Se connecter';
+}
+async function validerAuth(){
+  if (modeInscription){
+    const r = await appel('/auth/register','POST',{nom:$('nom').value,email:$('email').value,mot_de_passe:$('mdp').value});
+    if (r.code!==201) return toast('Erreur : ' + (r.data?.erreur || r.code));
+  }
+  const r = await appel('/auth/login','POST',{email:$('email').value,mot_de_passe:$('mdp').value});
+  if (r.code!==200) return toast('Erreur : ' + (r.data?.erreur || r.code));
+  if (r.data.role!=='client') return toast('Compte '+r.data.role+" : utilisez l'espace chauffeur");
+  token = r.data.token;
+  nomUser = $('email').value.split('@')[0];
+  sessionStorage.setItem('token',token);
+  sessionStorage.setItem('role',r.data.role);
+  sessionStorage.setItem('nomUser',nomUser);
+  fermer('ovAuth'); toast('Bienvenue '+nomUser+' !'); majEntete();
+  if (courant) ouvrirPlaces(courant.id);
+}
+function deconnecter(){
+  token=null; courant=null; sessionStorage.clear(); majEntete(); toast('Déconnecté');
+}
+
+/* ---------- Trajets ---------- */
+async function chargerTrajets(){
+  const r = await appel('/trajets');
+  if (r.code!==200 || !Array.isArray(r.data)){
+    $('liste').innerHTML = '<div class="vide">Impossible de charger les trajets (code '+r.code+').</div>';
+    return;
+  }
+  trajets = r.data;
+  const remplir = (id, titre, villes) => {
+    const choix = $(id).value;
+    $(id).innerHTML = '<option value="">'+titre+'</option>' + [...new Set(villes)].map(v=>`<option>${esc(v)}</option>`).join('');
+    $(id).value = choix;
+  };
+  remplir('fDep','Départ : toutes les villes', trajets.map(t=>t.depart));
+  remplir('fArr','Arrivée : toutes les villes', trajets.map(t=>t.arrivee));
+  filtrer();
+}
+function filtrer(){
+  const d=$('fDep').value, a=$('fArr').value, j=$('fDate').value;
+  const l = trajets.filter(t => (!d||t.depart===d) && (!a||t.arrivee===a) && (!j||new Date(t.date_heure).toLocaleDateString('en-CA')===j));
+  $('liste').innerHTML = l.length ? l.map(t=>{
+    const pct = Math.round(100*t.places_libres/t.capacite);
+    return `<div class="card">
+      <div class="route">${esc(t.depart)} <span class="ar">&#10132;</span> ${esc(t.arrivee)}</div>
+      <div class="meta">&#128197; ${fmt(t.date_heure)}</div>
+      <div class="jauge"><i style="width:${pct}%"></i></div>
+      <div class="lib"><span>${t.places_libres} places libres</span><span>sur ${t.capacite}</span></div>
+      <button class="btn" ${t.places_libres===0?'disabled':''} onclick="ouvrirPlaces(${t.id})">${t.places_libres===0?'Complet':'Choisir ma place'}</button>
+    </div>`;
+  }).join('') : '<div class="vide">Aucun trajet ne correspond à votre recherche.<br><br><button class="btn" onclick="toutVoir()">Voir tous les trajets</button></div>';
+}
+
+function toutVoir(){ $('fDep').value=''; $('fArr').value=''; $('fDate').value=''; filtrer(); }
+window.addEventListener('pageshow', toutVoir);
+
+/* ---------- Plan du bus ---------- */
+async function ouvrirPlaces(id){
+  if (!token){ courant = {id}; toast('Connectez-vous pour réserver'); return ouvrirAuth(); }
+  const r = await appel('/trajets/'+id+'/places');
+  if (r.code!==200) return toast('Erreur : ' + (r.data?.erreur || r.code));
+  courant = r.data; placeChoisie = null;
+  $('pTitre').textContent = courant.depart + ' → ' + courant.arrivee;
+  $('pSous').textContent = fmt(courant.date_heure) + ' · ' + courant.capacite + ' places';
+  let h='';
+  for (let n=1; n<=courant.capacite; n++){
+    if ((n-1)%4===2) h+='<div></div>';
+    h+=`<div class="seat ${courant.prises.includes(n)?'pris':''}" data-n="${n}">${n}</div>`;
+  }
+  $('seats').innerHTML=h;
+  $('seats').onclick = e => {
+    const s=e.target.closest('.seat');
+    if(!s||s.classList.contains('pris')) return;
+    document.querySelectorAll('.seat.sel').forEach(x=>x.classList.remove('sel'));
+    s.classList.add('sel');
+    placeChoisie=Number(s.dataset.n);
+    $('btnRes').disabled=false;
+    $('btnRes').textContent='Réserver la place '+placeChoisie;
+  };
+  $('btnRes').disabled=true;
+  $('btnRes').textContent='Choisissez une place';
+  ouvrir('ovPlaces');
+}
+async function confirmer(){
+  const r = await appel('/reservations','POST',{trajet_id:courant.id, numero_place:placeChoisie});
+  if (r.code===409){ toast('Place déjà prise, choisissez-en une autre'); return ouvrirPlaces(courant.id); }
+  if (r.code!==201) return toast('Erreur : ' + (r.data?.erreur || r.code));
+  fermer('ovPlaces'); toast('Réservation confirmée');
+  afficherBillet(r.data.id, courant.depart+' → '+courant.arrivee+' · place '+placeChoisie);
+  chargerTrajets(); mesBillets();
+}
+
+/* ---------- Billets ---------- */
+async function afficherBillet(id, info){
+  const r = await appel('/reservations/'+id+'/qr');
+  if (r.code!==200) return toast('QR indisponible');
+  $('bInfo').textContent = info || '';
+  $('bQr').src = r.data.qr;
+  $('bCode').textContent = r.data.code_unique;
+  ouvrir('ovBillet');
+}
+async function mesBillets(){
+  const r = await appel('/reservations');
+  if (r.code===401){ deconnecter(); return; }
+  if (r.code!==200 || !Array.isArray(r.data)) return;
+  $('mesBillets').innerHTML = r.data.length ? r.data.map(x=>`
+    <div class="mes">
+      <div><b>${esc(x.depart)} → ${esc(x.arrivee)}</b> · place ${x.numero_place}<br><small>${fmt(x.date_heure)}</small></div>
+      <div><span class="badge b-${x.statut}">${x.statut}</span></div>
+      <div>
+        ${x.statut==='confirmee' ? `<button class="btn sec" onclick="afficherBillet(${x.id},'${esc(x.depart)} → ${esc(x.arrivee)} · place ${x.numero_place}')">QR Code</button>
+        <button class="btn ko" onclick="annuler(${x.id})">Annuler</button>` : ''}
+      </div>
+    </div>`).join('') : '<div class="vide">Vous n\'avez pas encore de réservation.</div>';
+}
+async function annuler(id){
+  const r = await appel('/reservations/'+id,'DELETE');
+  toast(r.code===200 ? 'Réservation annulée' : 'Erreur : '+(r.data?.erreur||r.code));
+  chargerTrajets(); mesBillets();
+}
+
+/* Accès pour le chatbot (étape suivante) */
+window.TR = { appel, ouvrirPlaces, chargerTrajets, mesBillets, afficherBillet, toast,
+  getTrajets: () => trajets, estConnecte: () => !!token, ouvrirAuth };
+
+chargerTrajets();
+majEntete();
+</script>
+<button class="btn" id="cbBtn"><span class="robot"></span> Chiffouri</button>
+<div id="cb">
+  <div id="cbTete"><span class="robot"></span> Chiffouri, votre guide de voyage</div>
+  <div id="cbMsg"></div>
+  <form id="cbForm"><input id="cbTxt" autocomplete="off" placeholder="Ex. : réserver Sousse"><button class="btn">Envoyer</button></form>
+</div>
+<script>
+(() => {
+  const net = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  function dire(t, moi){ const d=document.createElement('div'); d.textContent=t; if(moi) d.className='moi'; $('cbMsg').appendChild(d); $('cbMsg').scrollTop=1e9; }
+  const ligne = t => `${t.depart} → ${t.arrivee}\n${fmt(t.date_heure)} · ${t.places_libres} places libres`;
+  function repondre(q){
+    const m = net(q);
+    const villes = [...new Set(trajets.flatMap(t=>[t.depart,t.arrivee]))].filter(v=>m.includes(net(v)));
+    let l = trajets;
+    if (villes.length >= 2) l = l.filter(t=>villes.includes(t.depart) && villes.includes(t.arrivee));
+    else if (villes.length === 1) {
+      const v = villes[0], depuis = new RegExp('(de|depuis) '+net(v)).test(m);
+      const dest = l.filter(t=>t.arrivee===v);
+      l = (depuis || !dest.length) ? l.filter(t=>t.depart===v) : dest;
+    }
+    if (/^(bonjour|salut|salem|aslema|hello)/.test(m)) return 'Aslema ! Où voulez-vous aller ?';
+    if (/merci/.test(m)) return 'Avec plaisir, bon voyage !';
+    if (/reserv/.test(m)){
+      if (!villes.length) return 'Indiquez une destination. Ex. : réserver Sousse';
+      if (!l.length) return 'Je ne trouve pas ce trajet.';
+      if (l.length > 1) return 'Précisez le départ et l\'arrivée :\n\n' + l.map(ligne).join('\n\n');
+      $('cb').classList.remove('on'); ouvrirPlaces(l[0].id);
+      return 'Choisissez votre place (connectez-vous si demandé).';
+    }
+    if (villes.length || /trajet|bus|place|horaire|date/.test(m))
+      return l.length ? l.map(ligne).join('\n\n') : 'Aucun trajet trouvé.';
+    if (/billet|qr|annul/.test(m)) return 'Connectez-vous, puis ouvrez « Mes billets » pour voir le QR Code ou annuler.';
+    return 'Je peux répondre à :\n- trajets\n- Tunis Sfax\n- réserver Sousse\n- mes billets';
+  }
+  $('cbBtn').onclick = () => { $('cb').classList.toggle('on'); if(!$('cbMsg').children.length) dire('Salut, je suis Chiffouri ! Écrivez « trajets » ou « réserver Sousse ».'); };
+  $('cbForm').onsubmit = e => { e.preventDefault(); const q=$('cbTxt').value.trim(); if(!q) return; dire(q,true); $('cbTxt').value=''; dire(repondre(q)); };
+})();
+</script>
+<script>
+(() => {
+  const pos = (lat,lon) => [Math.round((lon-7.3)*100), Math.round((37.5-lat)*80)];
+  const bord = [[36.95,8.62],[37.15,9.1],[37.35,9.75],[37.2,10.2],[36.85,10.3],[36.75,10.55],[37.08,11.05],[36.85,11.1],[36.45,10.75],[36,10.5],[35.75,10.85],[35.5,11.05],[35,10.95],[34.7,10.75],[34.35,10.1],[33.9,10.1],[33.65,10.5],[33.5,11.1],[33.15,11.55],[32.5,11.55],[32,10.9],[31.4,10.25],[30.25,9.55],[32.1,8.35],[32.9,7.8],[33.9,7.55],[34.7,8.25],[35.3,8.3],[36.4,8.2]].map(p=>pos(...p).join(',')).join(' ');
+  const V = {'Tunis':[36.8,10.18,-62,-4],'Bizerte':[37.27,9.87,-70,-6],'Hammamet':[36.4,10.62,14,2],'Sousse':[35.83,10.64,-68,2],'Monastir':[35.76,10.81,12,18],'Sfax':[34.74,10.76,14,6],'Gabès':[33.88,10.1,-62,10]};
+  function dessiner(){
+    const lignes = trajets.filter(t=>V[t.depart]&&V[t.arrivee]).map((t,i)=>{
+      const [x1,y1]=pos(V[t.depart][0],V[t.depart][1]), [x2,y2]=pos(V[t.arrivee][0],V[t.arrivee][1]);
+      const d=`M${x1} ${y1} Q${(x1+x2)/2+45} ${(y1+y2)/2} ${x2} ${y2}`;
+      return `<g class="trace" data-id="${t.id}"><title>${esc(t.depart)} → ${esc(t.arrivee)}</title><path class="zone" d="${d}"/><path class="ligne" d="${d}"/><circle r="5" fill="#fff"><animateMotion dur="${3+i%3}s" repeatCount="indefinite" path="${d}"/></circle></g>`;
+    }).join('');
+    const villes = Object.entries(V).map(([n,v])=>{ const [x,y]=pos(v[0],v[1]); return `<g class="ville"><circle cx="${x}" cy="${y}" r="6"/><text x="${x+v[2]}" y="${y+v[3]}">${n}</text></g>`; }).join('');
+    $('carte').innerHTML = `<svg viewBox="0 0 480 590" role="img" aria-label="Carte schématique de la Tunisie et des trajets"><polygon class="pays" points="${bord}"/>${lignes}${villes}</svg>`;
+  }
+  const charger = chargerTrajets;
+  chargerTrajets = async () => { await charger(); dessiner(); };
+  $('carte').onclick = e => {
+    const g=e.target.closest('.trace'); if(!g) return;
+    const t=trajets.find(x=>x.id==g.dataset.id);
+    $('fDep').value=t.depart; $('fArr').value=t.arrivee; $('fDate').value=''; filtrer();
+    $('trajets').scrollIntoView({behavior:'smooth'});
+  };
+  chargerTrajets();
+  if (matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
+    let actif=null;
+    document.addEventListener('pointermove', e => {
+      const el=e.target.closest('.card,.scene');
+      const c=el && (el.classList.contains('scene') ? $('carte') : el);
+      if (actif && actif!==c){ actif.style.removeProperty('--rx'); actif.style.removeProperty('--ry'); }
+      actif=c; if(!c) return;
+      const r=el.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+      c.style.setProperty('--rx',(-y*18)+'deg'); c.style.setProperty('--ry',(x*22)+'deg');
+    });
+  }
+})();
+</script>
+<canvas id="ciel" aria-hidden="true"></canvas>
+<script>
+(() => {
+  const compter = (id, fin) => { const t0=performance.now(); const pas=t=>{ const k=Math.max(0,Math.min(1,(t-t0)/1200)); $(id).textContent=Math.round(fin*k); if(k<1) requestAnimationFrame(pas); }; requestAnimationFrame(pas); };
+  const stats = () => { compter('sT',trajets.length); compter('sV',new Set(trajets.flatMap(t=>[t.depart,t.arrivee])).size); compter('sP',trajets.reduce((s,t)=>s+Number(t.places_libres),0)); };
+  const charger = chargerTrajets;
+  chargerTrajets = async () => { await charger(); stats(); };
+  chargerTrajets();
+  const billet = afficherBillet;
+  const reserver = confirmer;
+  confirmer = async () => {
+    afficherBillet = async (...a) => { afficherBillet = billet; fete(); await billet(...a); };
+    await reserver(); afficherBillet = billet;
+  };
+  $('btnRes').onclick = () => confirmer();
+  function fete(){
+    for(let i=0;i<90;i++){ const c=document.createElement('i'); c.className='confetti';
+      c.style.cssText=`left:${Math.random()*100}vw;background:hsl(${Math.random()*360} 90% 62%);animation-delay:${Math.random()*.5}s;--dx:${Math.random()*200-100}px`;
+      document.body.appendChild(c); setTimeout(()=>c.remove(),3400); }
+  }
+  const cv=$('ciel'), x=cv.getContext('2d'); let W,H;
+  const taille=()=>{ W=cv.width=innerWidth; H=cv.height=innerHeight; }; taille(); addEventListener('resize',taille);
+  const et=Array.from({length:130},()=>({a:Math.random(),b:Math.random(),v:Math.random()*.25+.05}));
+  (function ciel(){ x.clearRect(0,0,W,H); x.fillStyle='#cfe9ff';
+    for(const s of et){ s.a=(s.a+s.v/2000)%1; x.globalAlpha=s.v*3; x.fillRect(s.a*W,s.b*H,s.v*9,s.v*9); }
+    requestAnimationFrame(ciel); })();
+})();
+</script>
+<div id="aurore" aria-hidden="true"></div><div id="halo" aria-hidden="true"></div>
+<div id="intro" aria-hidden="true"><b>VoyaTunis</b><i></i></div>
+<script>
+(() => {
+  const A = {'Aurore':['#2ee6d6','#6d4dff','#ff3fa4','#ffb347'],'Coucher de soleil':['#ffb13b','#ff4d6d','#b5179e','#ffe066'],'Émeraude':['#38f28b','#0ea5e9','#a3e635','#fde047']};
+  const mettre = n => { ['--ac','--ac2','--rose','--sun'].forEach((v,i)=>document.documentElement.style.setProperty(v,A[n][i])); try{localStorage.setItem('ambiance',n)}catch(e){} };
+  const boite=document.createElement('div'); boite.id='ambiances';
+  for (const n in A){ const b=document.createElement('button'); b.title=n; b.setAttribute('aria-label','Ambiance '+n); b.style.background=`linear-gradient(135deg,${A[n][0]},${A[n][1]})`; b.onclick=()=>mettre(n); boite.appendChild(b); }
+  document.querySelector('nav').appendChild(boite);
+  try{ const n=localStorage.getItem('ambiance'); if(A[n]) mettre(n); }catch(e){}
+  document.addEventListener('pointermove',e=>{ $('halo').style.transform=`translate(${e.clientX}px,${e.clientY}px)`; });
+})();
+</script>
+<script>
+(() => {
+  const r=document.documentElement, b=document.createElement('button'); b.id='mode'; b.type='button';
+  const mettre = m => { r.dataset.mode=m; b.textContent = m==='clair' ? '🌙 Sombre' : '☀️ Clair'; try{localStorage.setItem('mode',m)}catch(e){} };
+  let m='sombre'; try{ m=localStorage.getItem('mode')||'sombre'; }catch(e){}
+  b.onclick=()=>mettre(r.dataset.mode==='clair'?'sombre':'clair');
+  document.querySelector('nav').appendChild(b); mettre(m);
+})();
+</script>
+<script src="chifouri-bulle.js" defer></script>
+</body>
+</html>

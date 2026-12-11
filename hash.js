@@ -1,0 +1,1 @@
+require('bcrypt').hash('Chauffeur1234', 10).then(h => console.log(h));
