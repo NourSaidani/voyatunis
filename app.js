@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const pool = require('./db');
+const initialiserBase = require('./init_db');
 
 const app = express();
 
@@ -26,7 +27,7 @@ app.get('/api/health', async (req, res) => {
     const r = await pool.query('SELECT NOW() AS heure');
     res.json({ api: 'OK', base: 'connectée', heure: r.rows[0].heure });
   } catch (e) {
-    res.status(500).json({ api: 'OK', base: 'erreur', detail: e.message });
+    res.status(500).json({ api: 'OK', base: 'erreur' });
   }
 });
 
@@ -36,4 +37,10 @@ app.use('/api/reservations', require('./routes/reservations'));
 app.use('/api/chauffeur', require('./routes/chauffeur'));
 app.use('/api/chifouri', require('./routes/chifouri'));
 
-app.listen(3000, '0.0.0.0', () => console.log('API sur le port 3000'));
+const PORT = process.env.PORT || 3000;
+initialiserBase()
+  .then(() => app.listen(PORT, '0.0.0.0', () => console.log(`VoyaTunis sur le port ${PORT}`)))
+  .catch(error => {
+    console.error('Échec initialisation base de données:', error.message);
+    process.exit(1);
+  });
